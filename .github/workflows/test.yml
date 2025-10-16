@@ -12,9 +12,12 @@ env:
   FOUNDRY_PROFILE: ci
 
 jobs:
-  check:
-    name: Foundry project
+  unnested-build:
+    name: Unnested remapping build
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        forge-version: ["v1.4.1", "v1.3.6"]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -23,15 +26,36 @@ jobs:
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ matrix.forge-version }}
 
       - name: Show Forge version
         run: forge --version
 
-      - name: Run Forge fmt
-        run: forge fmt --check
+      - name: Run Forge build
+        run: forge build
+        env:
+          FOUNDRY_PROFILE: working
+
+  nested-build:
+    name: Nested remapping build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        forge-version: ["v1.4.1", "v1.3.6"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ matrix.forge-version }}
+
+      - name: Show Forge version
+        run: forge --version
 
       - name: Run Forge build
-        run: forge build --sizes
-
-      - name: Run Forge tests
-        run: forge test -vvv
+        run: forge build
